@@ -26,6 +26,8 @@ The project does not use the Repository Pattern or AutoMapper; the existing serv
 - SQL Server `RowVersion` optimistic concurrency; detected concurrency conflicts return 409 Conflict.
 - Restricted machine deletion; a machine with status history or alarms cannot be physically deleted and receives 409 Conflict.
 - Automatic request validation returns structured 400 validation responses. Controllers return 404 for missing resources. The global exception handler returns sanitized ProblemDetails for handled 409 conflicts and unexpected 500 errors.
+- Dashboard summary with total machines, machine counts by status, active alarm counts, and active alarms by severity.
+- Machine reliability metrics based on status history, including uptime, downtime, availability, fault hours, failure count, MTTR, MTBF, and current fault state.
 
 ## API endpoints
 
@@ -43,16 +45,21 @@ The project does not use the Repository Pattern or AutoMapper; the existing serv
 | GET | `/api/Alarms` | Retrieve alarms with optional machine, severity, acknowledgement, and creation-date filters. |
 | GET | `/api/Alarms/{id}` | Retrieve an alarm by ID. |
 | PATCH | `/api/Alarms/{id}/acknowledge` | Acknowledge an alarm; acknowledging an already acknowledged alarm returns 409. |
+| GET | `/api/Dashboard/summary` | Retrieve machine and active-alarm dashboard totals grouped by status and severity. |
+| GET | `/api/Dashboard/machines/{id}/reliability` | Retrieve reliability metrics for a machine over a configurable date range. |
 | GET | `/api/DatabaseTest/connection` | Diagnostic endpoint that checks database connectivity. |
 | GET | `/WeatherForecast` | ASP.NET Core template sample endpoint; unrelated to factory monitoring. |
 
 Machine list parameters include `Search`, `Status`, `Location`, `SortBy`, `SortDescending`, `PageNumber`, and `PageSize`. History and alarm endpoints also accept their respective query filters and pagination parameters.
+
+The dashboard summary endpoint always includes all machine statuses (`Running`, `Stopped`, `Maintenance`, and `Fault`) and all alarm severities (`Info`, `Warning`, and `Critical`), including groups with zero records. The reliability endpoint accepts optional `From` and `To` UTC date-time values; it defaults to a 30-day observation window and supports windows up to 365 days. Reliability calculations use `MachineStatusHistory`, treat the initial baseline record as the starting state, and report completed fault periods for MTTR while excluding ongoing faults from the MTTR average.
 
 ## Database
 
 - **Machine** stores machine details, current status, creation time, and SQL Server `RowVersion` concurrency token.
 - **MachineStatusHistory** stores each initial status and subsequent status transition, including previous and new status, timestamp, and optional reason.
 - **Alarm** stores an alarm code, description, severity, creation time, and acknowledgement state and timestamp.
+- **Dashboard reliability** is calculated from `MachineStatusHistory`; it does not introduce an additional database entity or table.
 
 A machine has one-to-many relationships with status history records and alarms. Both relationships use `DeleteBehavior.Restrict`, so related records prevent physical machine deletion. EF Core migrations are included in the project for the database model.
 
@@ -105,7 +112,6 @@ Use a Development launch profile and open the application's base URL followed by
 The following items are planned and are not implemented features of the current API:
 
 - Maintenance management.
-- Dashboard and statistics, including uptime, MTTR, and MTBF.
 - JWT authentication and roles.
 - React frontend.
 - PLC, OPC UA, and Modbus integration layer.
