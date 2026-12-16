@@ -22,6 +22,50 @@ namespace FactoryMonitoringAPI.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("FactoryMonitoringAPI.Models.Alarm", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("AcknowledgedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("AlarmCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("IsAcknowledged")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("MachineId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Severity")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsAcknowledged");
+
+                    b.HasIndex("Severity");
+
+                    b.HasIndex("MachineId", "CreatedAt");
+
+                    b.ToTable("Alarms");
+                });
+
             modelBuilder.Entity("FactoryMonitoringAPI.Models.Machine", b =>
                 {
                     b.Property<int>("Id")
@@ -94,6 +138,17 @@ namespace FactoryMonitoringAPI.Migrations
                     b.ToTable("MachineStatusHistories");
                 });
 
+            modelBuilder.Entity("FactoryMonitoringAPI.Models.Alarm", b =>
+                {
+                    b.HasOne("FactoryMonitoringAPI.Models.Machine", "Machine")
+                        .WithMany("Alarms")
+                        .HasForeignKey("MachineId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Machine");
+                });
+
             modelBuilder.Entity("FactoryMonitoringAPI.Models.MachineStatusHistory", b =>
                 {
                     b.HasOne("FactoryMonitoringAPI.Models.Machine", "Machine")
@@ -107,6 +162,8 @@ namespace FactoryMonitoringAPI.Migrations
 
             modelBuilder.Entity("FactoryMonitoringAPI.Models.Machine", b =>
                 {
+                    b.Navigation("Alarms");
+
                     b.Navigation("StatusHistory");
                 });
 #pragma warning restore 612, 618
