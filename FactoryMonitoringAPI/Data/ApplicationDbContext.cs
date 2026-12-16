@@ -16,6 +16,8 @@ namespace FactoryMonitoringAPI.Data
 
         public DbSet<Alarm> Alarms { get; set; }
 
+        public DbSet<User> Users { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -53,6 +55,20 @@ namespace FactoryMonitoringAPI.Data
                 entity.HasIndex(alarm => new { alarm.MachineId, alarm.CreatedAt });
                 entity.HasIndex(alarm => alarm.Severity);
                 entity.HasIndex(alarm => alarm.IsAcknowledged);
+            });
+
+            modelBuilder.Entity<User>(entity =>
+            {
+                entity.Property(user => user.Username)
+                    .IsRequired()
+                    .HasMaxLength(50);
+
+                entity.Property(user => user.PasswordHash)
+                    .IsRequired()
+                    .HasMaxLength(500);
+
+                entity.HasIndex(user => user.Username)
+                    .IsUnique();
             });
         }
     }
