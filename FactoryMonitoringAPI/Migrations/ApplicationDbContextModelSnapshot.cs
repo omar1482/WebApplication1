@@ -59,8 +59,6 @@ namespace FactoryMonitoringAPI.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Machines");
-
-                    b.Navigation("StatusHistory");
                 });
 
             modelBuilder.Entity("FactoryMonitoringAPI.Models.MachineStatusHistory", b =>
@@ -89,9 +87,9 @@ namespace FactoryMonitoringAPI.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("MachineId", "ChangedAt");
-
                     b.HasIndex("NewStatus");
+
+                    b.HasIndex("MachineId", "ChangedAt");
 
                     b.ToTable("MachineStatusHistories");
                 });
@@ -105,6 +103,11 @@ namespace FactoryMonitoringAPI.Migrations
                         .IsRequired();
 
                     b.Navigation("Machine");
+                });
+
+            modelBuilder.Entity("FactoryMonitoringAPI.Models.Machine", b =>
+                {
+                    b.Navigation("StatusHistory");
                 });
 #pragma warning restore 612, 618
         }

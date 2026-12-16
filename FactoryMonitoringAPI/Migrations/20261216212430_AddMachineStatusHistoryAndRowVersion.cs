@@ -1,19 +1,23 @@
+﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
 namespace FactoryMonitoringAPI.Migrations
 {
+    /// <inheritdoc />
     public partial class AddMachineStatusHistoryAndRowVersion : Migration
     {
+        /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.AddColumn<byte[]>(
                 name: "RowVersion",
-                table: "Machines",
+                table: "Machines",  
                 type: "rowversion",
                 rowVersion: true,
-                nullable: false);
+                nullable: false,
+                defaultValue: new byte[0]);
 
             migrationBuilder.CreateTable(
                 name: "MachineStatusHistories",
@@ -48,6 +52,7 @@ namespace FactoryMonitoringAPI.Migrations
                 table: "MachineStatusHistories",
                 column: "NewStatus");
 
+            // Baseline history record for each existing machine
             migrationBuilder.Sql(
                 """
                 INSERT INTO [MachineStatusHistories] ([MachineId], [PreviousStatus], [NewStatus], [ChangedAt], [Reason])
@@ -56,6 +61,7 @@ namespace FactoryMonitoringAPI.Migrations
                 """);
         }
 
+        /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
