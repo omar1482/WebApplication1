@@ -1,0 +1,6 @@
+@FactoryMonitoringAPI_HostAddress = http://localhost:5106
+
+GET {{FactoryMonitoringAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

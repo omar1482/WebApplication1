@@ -1,0 +1,102 @@
+﻿using FactoryMonitoringAPI.Data;
+using Microsoft.AspNetCore.Mvc;
+using FactoryMonitoringAPI.DTOs.Machines;
+using FactoryMonitoringAPI.Services.Interfaces;
+
+namespace FactoryMonitoringAPI.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class MachinesController : ControllerBase
+    {
+        private readonly IMachineService _machineService;
+
+        public MachinesController(IMachineService machineService)
+        {
+            _machineService = machineService;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAllMachines([FromQuery] MachineQueryParameters queryParameters)
+        {
+            var machines = await _machineService.GetAllMachinesAsync(queryParameters);
+
+            return Ok(machines);
+        }
+
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> GetMachineById(int id)
+        {
+            var machine = await _machineService.GetMachineByIdAsync(id);
+
+            if (machine is null)
+            {
+                return NotFound();
+            }
+
+            return Ok(machine);
+        }
+
+        [HttpGet("{id:int}/status-history")]
+        public async Task<IActionResult> GetMachineStatusHistory(
+            int id,
+            [FromQuery] MachineStatusHistoryQueryParameters queryParameters)
+        {
+            var history = await _machineService.GetMachineStatusHistoryAsync(id, queryParameters);
+
+            if (history is null)
+            {
+                return NotFound();
+            }
+
+            return Ok(history);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateMachine(CreateMachineDto machineDto)
+        {
+            var machine = await _machineService.CreateMachineAsync(machineDto);
+
+            return CreatedAtAction(nameof(GetMachineById), new { id = machine.Id }, machine);
+        }
+
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> UpdateMachine(int id, UpdateMachineDto machineDto)
+        {
+            var machine = await _machineService.UpdateMachineAsync(id, machineDto);
+
+            if (machine is null)
+            {
+                return NotFound();
+            }
+
+            return Ok(machine);
+        }
+
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> DeleteMachine(int id)
+        {
+            var deleted = await _machineService.DeleteMachineAsync(id);
+
+            if (!deleted)
+            {
+                return NotFound();
+            }
+
+            return NoContent();
+        }
+
+        [HttpPatch("{id:int}/status")]
+        public async Task<IActionResult> UpdateMachineStatus(int id, UpdateMachineStatusDto statusDto)
+        {
+            var machine = await _machineService.UpdateMachineStatusAsync(id, statusDto);
+
+            if (machine is null)
+            {
+                return NotFound();
+            }
+
+            return Ok(machine);
+        }
+    }
+}
