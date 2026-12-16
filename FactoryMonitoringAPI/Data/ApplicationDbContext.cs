@@ -14,6 +14,8 @@ namespace FactoryMonitoringAPI.Data
 
         public DbSet<MachineStatusHistory> MachineStatusHistories { get; set; }
 
+        public DbSet<Alarm> Alarms { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -31,6 +33,26 @@ namespace FactoryMonitoringAPI.Data
 
                 entity.HasIndex(history => new { history.MachineId, history.ChangedAt });
                 entity.HasIndex(history => history.NewStatus);
+            });
+
+            modelBuilder.Entity<Alarm>(entity =>
+            {
+                entity.Property(alarm => alarm.AlarmCode)
+                    .IsRequired()
+                    .HasMaxLength(50);
+
+                entity.Property(alarm => alarm.Description)
+                    .IsRequired()
+                    .HasMaxLength(500);
+
+                entity.HasOne(alarm => alarm.Machine)
+                    .WithMany(machine => machine.Alarms)
+                    .HasForeignKey(alarm => alarm.MachineId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasIndex(alarm => new { alarm.MachineId, alarm.CreatedAt });
+                entity.HasIndex(alarm => alarm.Severity);
+                entity.HasIndex(alarm => alarm.IsAcknowledged);
             });
         }
     }

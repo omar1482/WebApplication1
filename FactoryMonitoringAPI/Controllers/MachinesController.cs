@@ -1,5 +1,6 @@
 ﻿using FactoryMonitoringAPI.Data;
 using Microsoft.AspNetCore.Mvc;
+using FactoryMonitoringAPI.DTOs.Alarms;
 using FactoryMonitoringAPI.DTOs.Machines;
 using FactoryMonitoringAPI.Services.Interfaces;
 
@@ -10,10 +11,12 @@ namespace FactoryMonitoringAPI.Controllers
     public class MachinesController : ControllerBase
     {
         private readonly IMachineService _machineService;
+        private readonly IAlarmService _alarmService;
 
-        public MachinesController(IMachineService machineService)
+        public MachinesController(IMachineService machineService, IAlarmService alarmService)
         {
             _machineService = machineService;
+            _alarmService = alarmService;
         }
 
         [HttpGet]
@@ -50,6 +53,21 @@ namespace FactoryMonitoringAPI.Controllers
             }
 
             return Ok(history);
+        }
+
+        [HttpGet("{id:int}/alarms")]
+        public async Task<IActionResult> GetMachineAlarms(
+            int id,
+            [FromQuery] AlarmQueryParameters queryParameters)
+        {
+            var alarms = await _alarmService.GetMachineAlarmsAsync(id, queryParameters);
+
+            if (alarms is null)
+            {
+                return NotFound();
+            }
+
+            return Ok(alarms);
         }
 
         [HttpPost]

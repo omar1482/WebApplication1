@@ -23,6 +23,8 @@ namespace FactoryMonitoringAPI.Models
 
         public ICollection<MachineStatusHistory> StatusHistory { get; set; } = new List<MachineStatusHistory>();
 
+        public ICollection<Alarm> Alarms { get; set; } = new List<Alarm>();
+
         public byte[] RowVersion { get; set; } = Array.Empty<byte>();
     }
 }

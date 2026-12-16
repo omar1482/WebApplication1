@@ -32,7 +32,11 @@ namespace FactoryMonitoringAPI.Middleware
                 MachineHasStatusHistoryException => (
                     StatusCodes.Status409Conflict,
                     "Machine deletion conflict.",
-                    "This machine cannot be deleted because it has status history records."),
+                    "This machine cannot be deleted because it has related status history or alarms."),
+                AlarmAlreadyAcknowledgedException => (
+                    StatusCodes.Status409Conflict,
+                    "Alarm acknowledgement conflict.",
+                    "This alarm has already been acknowledged."),
                 _ => (
                     StatusCodes.Status500InternalServerError,
                     "An unexpected error occurred.",

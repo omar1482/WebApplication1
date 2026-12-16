@@ -12,6 +12,7 @@ namespace FactoryMonitoringAPI.Services.Implementations
     {
         private const string MachineStatusHistoryForeignKeyName =
             "FK_MachineStatusHistories_Machines_MachineId";
+        private const string AlarmForeignKeyName = "FK_Alarms_Machines_MachineId";
 
         private readonly ApplicationDbContext _context;
 
@@ -161,6 +162,27 @@ namespace FactoryMonitoringAPI.Services.Implementations
                 Reason = statusDto.Reason
             });
 
+            if (statusDto.Status == MachineStatus.Fault)
+            {
+                var description = string.IsNullOrWhiteSpace(statusDto.Reason)
+                    ? "Machine entered Fault status."
+                    : $"Machine entered Fault status. Reason: {statusDto.Reason}";
+
+                if (description.Length > 500)
+                {
+                    description = description[..500];
+                }
+
+                _context.Alarms.Add(new Alarm
+                {
+                    AlarmCode = "MACHINE_FAULT",
+                    MachineId = machine.Id,
+                    Description = description,
+                    Severity = AlarmSeverity.Critical,
+                    CreatedAt = DateTime.UtcNow
+                });
+            }
+
             await _context.SaveChangesAsync();
 
             return MapToResponse(machine);
@@ -265,6 +287,9 @@ namespace FactoryMonitoringAPI.Services.Implementations
                     {
                         if (error.Number == 547 && error.Message.Contains(
                                 MachineStatusHistoryForeignKeyName,
+                                StringComparison.OrdinalIgnoreCase) ||
+                            error.Number == 547 && error.Message.Contains(
+                                AlarmForeignKeyName,
                                 StringComparison.OrdinalIgnoreCase))
                         {
                             return true;
