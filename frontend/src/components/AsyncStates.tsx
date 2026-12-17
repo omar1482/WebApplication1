@@ -1,0 +1,2 @@
+export function LoadingState({ rows = 4 }: { rows?: number }) { return <div className="space-y-3">{Array.from({ length: rows }, (_, index) => <div key={index} className="h-14 animate-pulse rounded-lg bg-slate-200" />)}</div> }
+export function ErrorState({ message, retry }: { message: string; retry: () => void }) { return <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-rose-800"><p>{message}</p><button onClick={retry} className="mt-3 rounded-lg bg-rose-700 px-3 py-2 text-sm font-bold text-white">Retry</button></div> }

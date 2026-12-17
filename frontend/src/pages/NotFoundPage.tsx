@@ -1,0 +1,1 @@
+export function NotFoundPage() { return <section className="rounded-xl bg-white p-10"><h1 className="text-3xl font-bold text-slate-900">Page not found</h1><p className="mt-2 text-slate-500">The requested page does not exist.</p></section> }

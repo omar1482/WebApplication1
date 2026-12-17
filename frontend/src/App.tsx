@@ -1,0 +1,12 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { useAuth } from './auth/AuthContext'
+import { ProtectedRoute } from './auth/ProtectedRoute'
+import { RoleRoute } from './auth/RoleRoute'
+import { AppLayout } from './layout/AppLayout'
+import { AlarmsPage } from './pages/AlarmsPage'
+import { DashboardPage } from './pages/DashboardPage'
+import { LoginPage } from './pages/LoginPage'
+import { MachinesPage } from './pages/MachinesPage'
+import { NotFoundPage } from './pages/NotFoundPage'
+import { UsersPage } from './pages/UsersPage'
+export default function App() { const { isAuthenticated } = useAuth(); return <BrowserRouter><Routes><Route path="/login" element={isAuthenticated ? <Navigate to="/" replace /> : <LoginPage />} /><Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}><Route path="/" element={<DashboardPage />} /><Route path="/machines" element={<MachinesPage />} /><Route path="/machines/:id" element={<MachinesPage />} /><Route path="/alarms" element={<AlarmsPage />} /><Route path="/users" element={<RoleRoute role="Admin"><UsersPage /></RoleRoute>} /><Route path="*" element={<NotFoundPage />} /></Route></Routes></BrowserRouter> }
