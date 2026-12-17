@@ -76,6 +76,7 @@ builder.Services.AddAuthorization(options =>
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
+        options.MapInboundClaims = false;
         options.Events = new JwtBearerEvents
         {
             OnChallenge = async context =>
