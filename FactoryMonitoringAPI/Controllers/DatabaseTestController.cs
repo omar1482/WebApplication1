@@ -1,10 +1,12 @@
 ﻿using FactoryMonitoringAPI.Data;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 
 namespace FactoryMonitoringAPI.Controllers
 {
     [ApiController]
+    [Authorize]
     [Route("api/[controller]")]
     public class DatabaseTestController : ControllerBase
     {

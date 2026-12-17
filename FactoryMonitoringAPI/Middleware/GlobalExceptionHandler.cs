@@ -37,6 +37,10 @@ namespace FactoryMonitoringAPI.Middleware
                     StatusCodes.Status409Conflict,
                     "Alarm acknowledgement conflict.",
                     "This alarm has already been acknowledged."),
+                UserManagementConflictException => (
+                    StatusCodes.Status409Conflict,
+                    "User management conflict.",
+                    "The requested user change conflicts with the current user-management rules."),
                 _ => (
                     StatusCodes.Status500InternalServerError,
                     "An unexpected error occurred.",

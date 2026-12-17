@@ -1,11 +1,13 @@
 using FactoryMonitoringAPI.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using FactoryMonitoringAPI.DTOs.Dashboard;
 using FactoryMonitoringAPI.Services.Interfaces;
 
 namespace FactoryMonitoringAPI.Controllers
 {
     [ApiController]
+    [Authorize]
     [Route("api/[controller]")]
     public class DashboardController : ControllerBase
     {

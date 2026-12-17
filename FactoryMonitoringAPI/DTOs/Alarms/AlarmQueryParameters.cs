@@ -3,7 +3,7 @@ using FactoryMonitoringAPI.Models;
 
 namespace FactoryMonitoringAPI.DTOs.Alarms
 {
-    public class AlarmQueryParameters : IValidatableObject
+    public class AlarmQueryParameters : IValidatableObject 
     {
         [Range(1, int.MaxValue)]
         public int? MachineId { get; set; }

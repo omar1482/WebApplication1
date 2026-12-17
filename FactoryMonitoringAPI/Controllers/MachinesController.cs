@@ -3,10 +3,12 @@ using Microsoft.AspNetCore.Mvc;
 using FactoryMonitoringAPI.DTOs.Alarms;
 using FactoryMonitoringAPI.DTOs.Machines;
 using FactoryMonitoringAPI.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 
 namespace FactoryMonitoringAPI.Controllers
 {
     [ApiController]
+    [Authorize]
     [Route("api/[controller]")]
     public class MachinesController : ControllerBase
     {
@@ -71,6 +73,7 @@ namespace FactoryMonitoringAPI.Controllers
         }
 
         [HttpPost]
+        [Authorize(Policy = "CanManageMachines")]
         public async Task<IActionResult> CreateMachine(CreateMachineDto machineDto)
         {
             var machine = await _machineService.CreateMachineAsync(machineDto);
@@ -79,6 +82,7 @@ namespace FactoryMonitoringAPI.Controllers
         }
 
         [HttpPut("{id:int}")]
+        [Authorize(Policy = "CanManageMachines")]
         public async Task<IActionResult> UpdateMachine(int id, UpdateMachineDto machineDto)
         {
             var machine = await _machineService.UpdateMachineAsync(id, machineDto);
@@ -92,6 +96,7 @@ namespace FactoryMonitoringAPI.Controllers
         }
 
         [HttpDelete("{id:int}")]
+        [Authorize(Policy = "AdminOnly")]
         public async Task<IActionResult> DeleteMachine(int id)
         {
             var deleted = await _machineService.DeleteMachineAsync(id);
@@ -105,6 +110,7 @@ namespace FactoryMonitoringAPI.Controllers
         }
 
         [HttpPatch("{id:int}/status")]
+        [Authorize(Policy = "CanOperate")]
         public async Task<IActionResult> UpdateMachineStatus(int id, UpdateMachineStatusDto statusDto)
         {
             var machine = await _machineService.UpdateMachineStatusAsync(id, statusDto);

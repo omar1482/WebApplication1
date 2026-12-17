@@ -1,5 +1,6 @@
 using FactoryMonitoringAPI.Data;
 using FactoryMonitoringAPI.DTOs.Auth;
+using FactoryMonitoringAPI.DTOs.Users;
 using FactoryMonitoringAPI.Models;
 using FactoryMonitoringAPI.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
@@ -47,6 +48,28 @@ namespace FactoryMonitoringAPI.Services.Implementations
             await _context.SaveChangesAsync();
 
             return _tokenService.CreateToken(user);
+        }
+
+        public async Task<bool> ChangePasswordAsync(int userId, ChangePasswordRequestDto request)
+        {
+            var user = await _context.Users.FindAsync(userId);
+            if (user is null)
+            {
+                return false;
+            }
+
+            var verificationResult = _passwordHasher.VerifyHashedPassword(
+                user,
+                user.PasswordHash,
+                request.CurrentPassword);
+            if (verificationResult == PasswordVerificationResult.Failed)
+            {
+                return false;
+            }
+
+            user.PasswordHash = _passwordHasher.HashPassword(user, request.NewPassword);
+            await _context.SaveChangesAsync();
+            return true;
         }
     }
 }

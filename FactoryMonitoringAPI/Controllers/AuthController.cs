@@ -58,5 +58,29 @@ namespace FactoryMonitoringAPI.Controllers
                 Role = role
             });
         }
+
+        [Authorize]
+        [HttpPost("change-password")]
+        public async Task<IActionResult> ChangePassword(ChangePasswordRequestDto request)
+        {
+            var userIdValue = User.FindFirstValue("sub");
+            if (!int.TryParse(userIdValue, out var userId))
+            {
+                return Unauthorized();
+            }
+
+            var changed = await _authService.ChangePasswordAsync(userId, request);
+            if (!changed)
+            {
+                return BadRequest(new ProblemDetails
+                {
+                    Status = StatusCodes.Status400BadRequest,
+                    Title = "Password change failed.",
+                    Detail = "The current password is incorrect."
+                });
+            }
+
+            return NoContent();
+        }
     }
 }

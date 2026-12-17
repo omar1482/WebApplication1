@@ -1,10 +1,12 @@
 using FactoryMonitoringAPI.DTOs.Alarms;
 using FactoryMonitoringAPI.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace FactoryMonitoringAPI.Controllers
 {
     [ApiController]
+    [Authorize]
     [Route("api/[controller]")]
     public class AlarmsController : ControllerBase
     {
@@ -37,6 +39,7 @@ namespace FactoryMonitoringAPI.Controllers
         }
 
         [HttpPatch("{id:int}/acknowledge")]
+        [Authorize(Policy = "CanOperate")]
         public async Task<IActionResult> AcknowledgeAlarm(int id)
         {
             var alarm = await _alarmService.AcknowledgeAlarmAsync(id);

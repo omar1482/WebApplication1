@@ -1,10 +1,12 @@
 using FactoryMonitoringAPI.DTOs.Machines;
 using FactoryMonitoringAPI.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace FactoryMonitoringAPI.Controllers
 {
     [ApiController]
+    [Authorize]
     [Route("api/MachineStatusHistory")]
     public class MachineStatusHistoryController : ControllerBase
     {
