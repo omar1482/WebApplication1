@@ -4,6 +4,7 @@ using FactoryMonitoringAPI.DTOs.Alarms;
 using FactoryMonitoringAPI.DTOs.Machines;
 using FactoryMonitoringAPI.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
+using FactoryMonitoringAPI.DTOs.Plc;
 
 namespace FactoryMonitoringAPI.Controllers
 {
@@ -14,11 +15,16 @@ namespace FactoryMonitoringAPI.Controllers
     {
         private readonly IMachineService _machineService;
         private readonly IAlarmService _alarmService;
+        private readonly IMachineTelemetryService _telemetryService;
 
-        public MachinesController(IMachineService machineService, IAlarmService alarmService)
+        public MachinesController(
+            IMachineService machineService,
+            IAlarmService alarmService,
+            IMachineTelemetryService telemetryService)
         {
             _machineService = machineService;
             _alarmService = alarmService;
+            _telemetryService = telemetryService;
         }
 
         [HttpGet]
@@ -70,6 +76,59 @@ namespace FactoryMonitoringAPI.Controllers
             }
 
             return Ok(alarms);
+        }
+
+        [HttpGet("{id:int}/telemetry")]
+        public async Task<IActionResult> GetMachineTelemetry(
+            int id,
+            [FromQuery] DateTimeOffset? from,
+            [FromQuery] DateTimeOffset? to,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 50,
+            CancellationToken cancellationToken = default)
+        {
+            if (page < 1 || pageSize is < 1 or > 200)
+            {
+                return Problem(
+                    statusCode: StatusCodes.Status400BadRequest,
+                    title: "Invalid telemetry query.",
+                    detail: "Page must be positive and pageSize must be between 1 and 200.");
+            }
+
+            var toUtc = to?.UtcDateTime ?? DateTime.UtcNow;
+            var fromUtc = from?.UtcDateTime ?? toUtc.AddHours(-24);
+            if (fromUtc > toUtc)
+            {
+                return Problem(
+                    statusCode: StatusCodes.Status400BadRequest,
+                    title: "Invalid telemetry time range.",
+                    detail: "The from value must be earlier than or equal to the to value.");
+            }
+
+            if (toUtc - fromUtc > TimeSpan.FromDays(7))
+            {
+                return Problem(
+                    statusCode: StatusCodes.Status400BadRequest,
+                    title: "Invalid telemetry time range.",
+                    detail: "Telemetry queries cannot span more than seven days.");
+            }
+
+            var telemetry = await _telemetryService.GetMachineTelemetryAsync(
+                id,
+                fromUtc,
+                toUtc,
+                page,
+                pageSize,
+                cancellationToken);
+            if (telemetry is null)
+            {
+                return Problem(
+                    statusCode: StatusCodes.Status404NotFound,
+                    title: "Machine not found.",
+                    detail: "The requested machine does not exist.");
+            }
+
+            return Ok(telemetry);
         }
 
         [HttpPost]

@@ -13,6 +13,7 @@ namespace FactoryMonitoringAPI.Services.Implementations
         private const string MachineStatusHistoryForeignKeyName =
             "FK_MachineStatusHistories_Machines_MachineId";
         private const string AlarmForeignKeyName = "FK_Alarms_Machines_MachineId";
+        private const string MachineTelemetryForeignKeyName = "FK_MachineTelemetry_Machines_MachineId";
 
         private readonly ApplicationDbContext _context;
 
@@ -285,12 +286,10 @@ namespace FactoryMonitoringAPI.Services.Implementations
                 {
                     foreach (SqlError error in sqlException.Errors)
                     {
-                        if (error.Number == 547 && error.Message.Contains(
-                                MachineStatusHistoryForeignKeyName,
-                                StringComparison.OrdinalIgnoreCase) ||
-                            error.Number == 547 && error.Message.Contains(
-                                AlarmForeignKeyName,
-                                StringComparison.OrdinalIgnoreCase))
+                        if (error.Number == 547 &&
+                            (error.Message.Contains(MachineStatusHistoryForeignKeyName, StringComparison.OrdinalIgnoreCase) ||
+                             error.Message.Contains(AlarmForeignKeyName, StringComparison.OrdinalIgnoreCase) ||
+                             error.Message.Contains(MachineTelemetryForeignKeyName, StringComparison.OrdinalIgnoreCase)))
                         {
                             return true;
                         }

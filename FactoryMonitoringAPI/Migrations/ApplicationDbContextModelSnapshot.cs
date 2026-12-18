@@ -138,6 +138,34 @@ namespace FactoryMonitoringAPI.Migrations
                     b.ToTable("MachineStatusHistories");
                 });
 
+            modelBuilder.Entity("FactoryMonitoringAPI.Models.MachineTelemetry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("MachineId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("RecordedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Temperature")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("decimal(5,1)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MachineId", "RecordedAt");
+
+                    b.ToTable("MachineTelemetry");
+                });
+
             modelBuilder.Entity("FactoryMonitoringAPI.Models.User", b =>
                 {
                     b.Property<int>("Id")
@@ -191,6 +219,17 @@ namespace FactoryMonitoringAPI.Migrations
                 {
                     b.HasOne("FactoryMonitoringAPI.Models.Machine", "Machine")
                         .WithMany("StatusHistory")
+                        .HasForeignKey("MachineId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Machine");
+                });
+
+            modelBuilder.Entity("FactoryMonitoringAPI.Models.MachineTelemetry", b =>
+                {
+                    b.HasOne("FactoryMonitoringAPI.Models.Machine", "Machine")
+                        .WithMany()
                         .HasForeignKey("MachineId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();

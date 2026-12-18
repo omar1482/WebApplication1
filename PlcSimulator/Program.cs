@@ -8,7 +8,7 @@ const int port = 5020;
 const ushort minimumTemperature = 400;
 const ushort maximumTemperature = 1300;
 
-var server = new ModbusTcpServer(NullLogger<ModbusTcpServer>.Instance, isAsynchronous: false);
+var server = new ModbusTcpServer(NullLogger<ModbusTcpServer>.Instance, isAsynchronous: true);
 var machines = new List<SimulatedMachine>();
 
 for (byte unitId = 1; unitId <= machineCount; unitId++)

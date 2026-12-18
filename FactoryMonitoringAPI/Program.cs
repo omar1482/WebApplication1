@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using FactoryMonitoringAPI.Data;
 using FactoryMonitoringAPI.Middleware;
 using FactoryMonitoringAPI.Configuration;
+using FactoryMonitoringAPI.Integration;
 using FactoryMonitoringAPI.Models;
 using FactoryMonitoringAPI.Services.Implementations;
 using FactoryMonitoringAPI.Services.Interfaces;
@@ -10,6 +11,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Policy;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
@@ -28,6 +30,14 @@ if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32)
 jwtSettings.Key = jwtKey;
 
 builder.Services.AddControllers();
+var plcEnabled = builder.Configuration.GetValue<bool>("Plc:Enabled");
+var plcOptionsBuilder = builder.Services.AddOptions<PlcOptions>()
+    .Bind(builder.Configuration.GetSection("Plc"));
+if (plcEnabled)
+{
+    builder.Services.AddSingleton<IValidateOptions<PlcOptions>, PlcOptionsValidator>();
+    plcOptionsBuilder.ValidateOnStart();
+}
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
     ?? new[] { "http://localhost:5173" };
 builder.Services.AddCors(options =>
@@ -54,6 +64,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     )
 );
 builder.Services.AddScoped<IMachineService, MachineService>();
+builder.Services.AddScoped<IMachineTelemetryService, MachineTelemetryService>();
 builder.Services.AddScoped<IAlarmService, AlarmService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
@@ -61,6 +72,12 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, ProblemDetailsAuthorizationMiddlewareResultHandler>();
+builder.Services.AddSingleton<PlcConnectionState>();
+builder.Services.AddSingleton<IMachineSignalReader, ModbusMachineSignalReader>();
+if (plcEnabled)
+{
+    builder.Services.AddHostedService<PlcPollingService>();
+}
 
 builder.Services.AddAuthorization(options =>
 {
@@ -77,6 +94,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
         options.MapInboundClaims = false;
+
         options.Events = new JwtBearerEvents
         {
             OnChallenge = async context =>

@@ -14,6 +14,8 @@ namespace FactoryMonitoringAPI.Data
 
         public DbSet<MachineStatusHistory> MachineStatusHistories { get; set; }
 
+        public DbSet<MachineTelemetry> MachineTelemetry { get; set; }
+
         public DbSet<Alarm> Alarms { get; set; }
 
         public DbSet<User> Users { get; set; }
@@ -35,6 +37,22 @@ namespace FactoryMonitoringAPI.Data
 
                 entity.HasIndex(history => new { history.MachineId, history.ChangedAt });
                 entity.HasIndex(history => history.NewStatus);
+            });
+
+            modelBuilder.Entity<MachineTelemetry>(entity =>
+            {
+                entity.Property(telemetry => telemetry.Temperature)
+                    .HasPrecision(5, 1);
+
+                entity.Property(telemetry => telemetry.Status)
+                    .HasConversion<int>();
+
+                entity.HasOne(telemetry => telemetry.Machine)
+                    .WithMany()
+                    .HasForeignKey(telemetry => telemetry.MachineId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasIndex(telemetry => new { telemetry.MachineId, telemetry.RecordedAt });
             });
 
             modelBuilder.Entity<Alarm>(entity =>
