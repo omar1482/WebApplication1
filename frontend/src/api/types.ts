@@ -79,6 +79,38 @@ export interface PagedMachineStatusHistoryResponseDto {
   totalPages: number
 }
 
+export interface MachineTelemetryItemDto {
+  id: number
+  machineId: number
+  temperature: number
+  status: MachineStatus
+  recordedAt: string
+}
+
+export interface PagedMachineTelemetryResponseDto {
+  items: MachineTelemetryItemDto[]
+  totalCount: number
+  page: number
+  pageSize: number
+}
+
+export interface PlcMachineSignalDto {
+  machineId: number
+  status: MachineStatus
+  temperature: number
+  heartbeat: number
+  recordedAtUtc: string
+}
+
+export interface PlcStatusResponseDto {
+  enabled: boolean
+  connected: boolean
+  lastSuccessfulPollUtc: string | null
+  lastError: string | null
+  pollIntervalSeconds: number
+  machines: PlcMachineSignalDto[]
+}
+
 export interface LoginRequestDto {
   username: string
   password: string
